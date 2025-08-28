@@ -11,11 +11,11 @@ const model = new ChatAnthropic({
 const weatherTool = tool(
   async ({ query }) => {
     console.log("query:", query);
-    return `The  weather in New York is sunny.`;
+    return `The  weather in San Francisco is sunny.`;
   },
   {
     name: "weather",
-    description: "Get Weather in a specific city",
+    description: "Get Weather in a given location",
     schema: z.object({
       query: z.string().describe("The query to use in your search."),
     }),
@@ -24,32 +24,8 @@ const weatherTool = tool(
 
 const checkpointSaver = new MemorySaver();
 
-const agent = createReactAgent({
+export const agent = createReactAgent({
   llm: model,
   tools: [weatherTool],
   checkpointSaver,
 });
-
-const result = await agent.invoke(
-  {
-    messages: [
-      {
-        role: "user",
-        content: "What's the weather like in New York?",
-      },
-    ],
-  },
-  {
-    configurable: { thread_id: 12 },
-  }
-);
-
-const followUp = await agent.invoke(
-  {
-    messages: [{ role: "user", content: "What city is that for?" }],
-  },
-  { configurable: { thread_id: 12 } }
-);
-
-console.log(result.messages.at(-1)?.content);
-console.log("followUp:", followUp.messages.at(-1)?.content);
